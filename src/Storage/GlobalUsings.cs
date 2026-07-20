@@ -1,8 +1,6 @@
 #pragma warning disable IDE0065 // Die global global using-Anweisung wurde falsch platziert.
 global using System.Reflection;
 
-global using AutoMapper;
-
 global using Dapper;
 
 global using Newtonsoft.Json;

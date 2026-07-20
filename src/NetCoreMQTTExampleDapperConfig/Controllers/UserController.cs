@@ -19,11 +19,6 @@ namespace NetCoreMQTTExampleDapperConfig.Controllers;
 public class UserController : ControllerBase
 {
     /// <summary>
-    ///     The auto mapper.
-    /// </summary>
-    private readonly IMapper autoMapper;
-
-    /// <summary>
     ///     The password hasher.
     /// </summary>
     private readonly IPasswordHasher<User> passwordHasher;
@@ -42,12 +37,10 @@ public class UserController : ControllerBase
     ///     Initializes a new instance of the <see cref="UserController" /> class.
     /// </summary>
     /// <param name="logger">The <see cref="ILogger"/>.</param>
-    /// <param name="autoMapper">The <see cref="IMapper" />.</param>
     /// <param name="userRepository">The <see cref="IUserRepository" />.</param>
-    public UserController(ILogger logger, IMapper autoMapper, IUserRepository userRepository)
+    public UserController(ILogger logger, IUserRepository userRepository)
     {
         this.logger = logger;
-        this.autoMapper = autoMapper;
         this.passwordHasher = new PasswordHasher<User>();
         this.userRepository = userRepository;
     }
@@ -82,7 +75,7 @@ public class UserController : ControllerBase
                 return this.Ok("[]");
             }
 
-            var returnUsers = this.autoMapper.Map<IEnumerable<DtoReadUser>>(users);
+            var returnUsers = users is null ? null : users.ToDtoReadUsers();
             return this.Ok(returnUsers);
         }
         catch (Exception ex)
@@ -127,7 +120,7 @@ public class UserController : ControllerBase
                 return this.NotFound(userId);
             }
 
-            var returnUser = this.autoMapper.Map<DtoReadUser>(user);
+            var returnUser = user.ToDtoReadUser();
             return this.Ok(returnUser);
         }
         catch (Exception ex)
@@ -166,7 +159,7 @@ public class UserController : ControllerBase
         {
             this.logger.Information("Executed CreateUser with user {@CreateUser}.", createUser);
 
-            var user = this.autoMapper.Map<User>(createUser);
+            var user = createUser.ToUser();
             user.Id = Guid.NewGuid();
 
             var userExists = await this.userRepository.UserNameExists(createUser.UserName);
@@ -183,7 +176,7 @@ public class UserController : ControllerBase
                 return this.BadRequest(createUser);
             }
 
-            var returnUser = this.autoMapper.Map<DtoReadUser>(user);
+            var returnUser = user.ToDtoReadUser();
             return this.Ok(returnUser);
         }
         catch (Exception ex)
@@ -233,7 +226,7 @@ public class UserController : ControllerBase
                 return this.NotFound(userId);
             }
 
-            resultUser = this.autoMapper.Map<User>(updateUser);
+            resultUser = updateUser.ToUser();
             resultUser.Id = userId;
             resultUser.PasswordHash = this.passwordHasher.HashPassword(resultUser, updateUser.Password);
 
@@ -244,7 +237,7 @@ public class UserController : ControllerBase
                 return this.BadRequest(userId);
             }
 
-            var returnUser = this.autoMapper.Map<DtoReadUser>(resultUser);
+            var returnUser = resultUser.ToDtoReadUser();
             return this.Ok(returnUser);
         }
         catch (Exception ex)
