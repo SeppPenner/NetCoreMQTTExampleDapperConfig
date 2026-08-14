@@ -1,5 +1,6 @@
 # Change history
 
+* **Version 1.0.9.0 (2026-08-14)** : Removed the Kestrel MQTT endpoint so that only the MQTT server of the service remains, fixed the TLS endpoint that failed every handshake, renewed the expired example certificate.
 * **Version 1.0.8.0 (2026-08-14)** : Updated Nuget packages, moved to Net 10.0, removed AutoMapper, fixed the database access, the user insert and update statements, the API routing, the password hashing on user creation and the duplicate client identifier check.
 * **Version 1.0.7.0 (2025-01-07)** : Updated Nuget packages, added audit mode, moved to Net9.0.
 * **Version 1.0.6.0 (2024-01-04)** : Updated nuget packages, moved to Net 8.0.

@@ -137,11 +137,14 @@ Do not silently "clean up" these, they are existing behaviour:
   Windows cannot use for server authentication, and every TLS handshake then dies server side with
   `CryptographicException: The requested object was not found` while the client only sees the
   connection being reset. Pass `this.certificate` directly.
-- **The example certificate expired on 2020-06-20.** TLS still works, because a server does not
-  validate its own certificate, but any client that validates the chain rejects it. Test clients
-  have to disable validation, which is normal for a self signed example. Regenerating it means
-  replacing the three tracked files `certificate.pfx`, `cert.pem` and `key.pem` with the openssl
-  commands from the `README.md`, keeping the password `test` that `Startup` hard codes.
+- **The example certificate is self signed and valid until 2036-08-11.** It was regenerated in
+  version 1.0.9.0, the one shipped before that had expired in June 2020. A client still has to trust
+  it explicitly or skip validation, which is normal for a self signed example. Regenerating it means
+  replacing all three tracked files `certificate.pfx`, `cert.pem` and `key.pem` together, with the
+  openssl commands from the `README.md`, the subject
+  `/C=DE/ST=BY/L=Test/O=Test/OU=Test/CN=Test/emailAddress=Test` and the password `test` that both
+  `Startup` and the `README.md` hard code. In Git Bash the `-subj` argument needs
+  `MSYS_NO_PATHCONV=1`, otherwise MSYS rewrites it into a Windows path.
 - **A denied subscription is still acknowledged with `GrantedQoS0`.**
   `MqttService.InterceptSubscriptionAsync` sets `args.ProcessSubscription = false` but leaves the
   response reason code alone, so a client that subscribes to a blacklisted topic gets a positive ack
