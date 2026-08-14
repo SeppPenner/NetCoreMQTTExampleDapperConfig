@@ -56,7 +56,7 @@ public class DatabaseConnectionSettings
     public string ToConnectionString()
     {
         return
-            $"Server={this.Host};Port={this.Port};Database={this.Database};Username={this.Username};Password={this.Password};Pooling={this.Pooling};Timezone={this.Timezone};Enlist=false;Maximum Pool Size=400;ConvertInfinityDateTime=true";
+            $"Server={this.Host};Port={this.Port};Database={this.Database};Username={this.Username};Password={this.Password};Pooling={this.Pooling};Timezone={this.Timezone};Enlist=false;Maximum Pool Size=400";
     }
 
     /// <summary>
@@ -65,6 +65,6 @@ public class DatabaseConnectionSettings
     /// <returns>The administrator connection string from the connection settings.</returns>
     public string ToAdminConnectionString()
     {
-        return $"Host={this.Host};Port={this.Port};Username={this.Username};Password={this.Password};Database=postgres;Pooling={this.Pooling};Timezone={this.Timezone};Enlist=false;Maximum Pool Size=400;ConvertInfinityDateTime=true";
+        return $"Host={this.Host};Port={this.Port};Username={this.Username};Password={this.Password};Database=postgres;Pooling={this.Pooling};Timezone={this.Timezone};Enlist=false;Maximum Pool Size=400";
     }
 }

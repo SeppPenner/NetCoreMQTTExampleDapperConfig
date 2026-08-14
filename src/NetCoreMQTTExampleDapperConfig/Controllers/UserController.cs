@@ -161,6 +161,7 @@ public class UserController : ControllerBase
 
             var user = createUser.ToUser();
             user.Id = Guid.NewGuid();
+            user.PasswordHash = this.passwordHasher.HashPassword(user, createUser.Password);
 
             var userExists = await this.userRepository.UserNameExists(createUser.UserName);
 

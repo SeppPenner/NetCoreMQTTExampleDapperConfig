@@ -32,7 +32,7 @@ public class BlacklistRepository : BaseRepository, IBlacklistRepository
     /// <seealso cref="IBlacklistRepository" />
     public async Task<List<BlacklistWhitelist>> GetAllBlacklistItems()
     {
-        var connection = await this.GetDatabaseConnection();
+        await using var connection = await this.GetDatabaseConnection();
         var blacklists = await connection.QueryAsync<BlacklistWhitelist>(SelectStatements.SelectAllBlacklistItems);
         return blacklists?.ToList() ?? [];
     }
@@ -46,7 +46,7 @@ public class BlacklistRepository : BaseRepository, IBlacklistRepository
     /// <seealso cref="IBlacklistRepository" />
     public async Task<BlacklistWhitelist?> GetBlacklistItemById(Guid blacklistItemId)
     {
-        var connection = await this.GetDatabaseConnection();
+        await using var connection = await this.GetDatabaseConnection();
         return await connection.QueryFirstOrDefaultAsync<BlacklistWhitelist?>(
                    SelectStatements.SelectBlacklistItemById,
                    new { Id = blacklistItemId });
@@ -62,7 +62,7 @@ public class BlacklistRepository : BaseRepository, IBlacklistRepository
     /// <seealso cref="IBlacklistRepository" />
     public async Task<BlacklistWhitelist?> GetBlacklistItemByIdAndType(Guid blacklistItemId, BlacklistWhitelistType blacklistItemType)
     {
-        var connection = await this.GetDatabaseConnection();
+        await using var connection = await this.GetDatabaseConnection();
         return await connection.QueryFirstOrDefaultAsync<BlacklistWhitelist?>(
                    SelectStatements.SelectBlacklistItemByIdAndType,
                    new { Id = blacklistItemId, Type = blacklistItemType });
@@ -77,7 +77,7 @@ public class BlacklistRepository : BaseRepository, IBlacklistRepository
     /// <seealso cref="IBlacklistRepository" />
     public async Task<BlacklistWhitelist?> GetBlacklistItemByType(BlacklistWhitelistType blacklistItemType)
     {
-        var connection = await this.GetDatabaseConnection();
+        await using var connection = await this.GetDatabaseConnection();
         return await connection.QueryFirstOrDefaultAsync<BlacklistWhitelist?>(
                    SelectStatements.SelectBlacklistItemByType,
                    new { Type = blacklistItemType });
@@ -94,7 +94,7 @@ public class BlacklistRepository : BaseRepository, IBlacklistRepository
     /// <seealso cref="IBlacklistRepository" />
     public async Task<bool> DeleteBlacklistItem(Guid blacklistItemId)
     {
-        var connection = await this.GetDatabaseConnection();
+        await using var connection = await this.GetDatabaseConnection();
         var result = await connection.ExecuteAsync(
                          UpdateStatements.MarkBlacklistItemAsDeleted,
                          new { Id = blacklistItemId });
@@ -111,7 +111,7 @@ public class BlacklistRepository : BaseRepository, IBlacklistRepository
     /// <seealso cref="IBlacklistRepository" />
     public async Task<bool> DeleteBlacklistItemFromDatabase(Guid blacklistItemId)
     {
-        var connection = await this.GetDatabaseConnection();
+        await using var connection = await this.GetDatabaseConnection();
         var result = await connection.ExecuteAsync(
                          DeleteStatements.DeleteBlacklistItem,
                          new { Id = blacklistItemId });
@@ -127,7 +127,7 @@ public class BlacklistRepository : BaseRepository, IBlacklistRepository
     /// <seealso cref="IBlacklistRepository" />
     public async Task<bool> InsertBlacklistItem(BlacklistWhitelist blacklistItem)
     {
-        var connection = await this.GetDatabaseConnection();
+        await using var connection = await this.GetDatabaseConnection();
         var result = await connection.ExecuteAsync(InsertStatements.InsertBlacklistItem, blacklistItem);
         return result == 1;
     }
@@ -141,7 +141,7 @@ public class BlacklistRepository : BaseRepository, IBlacklistRepository
     /// <seealso cref="IBlacklistRepository" />
     public async Task<bool> UpdateBlacklistItem(BlacklistWhitelist blacklistItem)
     {
-        var connection = await this.GetDatabaseConnection();
+        await using var connection = await this.GetDatabaseConnection();
         var result = await connection.ExecuteAsync(UpdateStatements.UpdateBlacklistItem, blacklistItem);
         return result == 1;
     }

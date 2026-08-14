@@ -42,7 +42,8 @@ public static class Program
     /// <summary>
     ///     The main method of the program.
     /// </summary>
-    public static void Main()
+    /// <returns>A <see cref="Task" /> representing any asynchronous operation.</returns>
+    public static async Task Main()
     {
         var databaseSettings = new DatabaseConnectionSettings
         {
@@ -60,16 +61,16 @@ public static class Program
         databaseHelper = new DatabaseHelper(databaseSettings);
 
         Console.WriteLine("Delete database...");
-        databaseHelper.DeleteDatabase(databaseSettings.Database);
+        await databaseHelper.DeleteDatabase(databaseSettings.Database);
 
         Console.WriteLine("Create database...");
-        databaseHelper.CreateDatabase(databaseSettings.Database);
+        await databaseHelper.CreateDatabase(databaseSettings.Database);
 
         Console.WriteLine("Setting up the database tables...");
-        databaseHelper.CreateAllTables(true);
+        await databaseHelper.CreateAllTables(true);
 
         Console.WriteLine("Adding seed data...");
-        SeedData();
+        await SeedData();
 
         Console.WriteLine("Press any key to close this window...");
         Console.ReadKey();
@@ -78,10 +79,11 @@ public static class Program
     /// <summary>
     ///     Seeds the database with some data. Use this method to add custom data as needed.
     /// </summary>
-    private static void SeedData()
+    /// <returns>A <see cref="Task" /> representing any asynchronous operation.</returns>
+    private static async Task SeedData()
     {
         var version = new DatabaseVersion { Number = 100, Name = "Sicario: 1.0.0", CreatedAt = DateTimeOffset.Now };
-        databaseVersionRepository!.InsertDatabaseVersion(version);
+        await databaseVersionRepository!.InsertDatabaseVersion(version);
 
         var userId = Guid.NewGuid();
 
@@ -97,45 +99,45 @@ public static class Program
         };
 
         user.PasswordHash = new PasswordHasher<User>().HashPassword(user, "Hans");
-        userRepository!.InsertUser(user);
+        await userRepository!.InsertUser(user);
 
         // Insert subscription blacklist and whitelist items
-        blacklistRepository!.InsertBlacklistItem(new BlacklistWhitelist
+        await blacklistRepository!.InsertBlacklistItem(new BlacklistWhitelist
         {
             UserId = userId,
             Type = BlacklistWhitelistType.Subscribe,
             Value = "a"
         });
 
-        blacklistRepository.InsertBlacklistItem(new BlacklistWhitelist
+        await blacklistRepository.InsertBlacklistItem(new BlacklistWhitelist
         {
             UserId = userId,
             Type = BlacklistWhitelistType.Subscribe,
             Value = "b/+"
         });
 
-        blacklistRepository.InsertBlacklistItem(new BlacklistWhitelist
+        await blacklistRepository.InsertBlacklistItem(new BlacklistWhitelist
         {
             UserId = userId,
             Type = BlacklistWhitelistType.Subscribe,
             Value = "c/#"
         });
 
-        whitelistRepository!.InsertWhitelistItem(new BlacklistWhitelist
+        await whitelistRepository!.InsertWhitelistItem(new BlacklistWhitelist
         {
             UserId = userId,
             Type = BlacklistWhitelistType.Subscribe,
             Value = "d"
         });
 
-        whitelistRepository.InsertWhitelistItem(new BlacklistWhitelist
+        await whitelistRepository.InsertWhitelistItem(new BlacklistWhitelist
         {
             UserId = userId,
             Type = BlacklistWhitelistType.Subscribe,
             Value = "e/+"
         });
 
-        whitelistRepository.InsertWhitelistItem(new BlacklistWhitelist
+        await whitelistRepository.InsertWhitelistItem(new BlacklistWhitelist
         {
             UserId = userId,
             Type = BlacklistWhitelistType.Subscribe,
@@ -143,42 +145,42 @@ public static class Program
         });
 
         // Insert publish blacklist and whitelist items
-        blacklistRepository.InsertBlacklistItem(new BlacklistWhitelist
+        await blacklistRepository.InsertBlacklistItem(new BlacklistWhitelist
         {
             UserId = userId,
             Type = BlacklistWhitelistType.Publish,
             Value = "g"
         });
 
-        blacklistRepository.InsertBlacklistItem(new BlacklistWhitelist
+        await blacklistRepository.InsertBlacklistItem(new BlacklistWhitelist
         {
             UserId = userId,
             Type = BlacklistWhitelistType.Publish,
             Value = "h/+"
         });
 
-        blacklistRepository.InsertBlacklistItem(new BlacklistWhitelist
+        await blacklistRepository.InsertBlacklistItem(new BlacklistWhitelist
         {
             UserId = userId,
             Type = BlacklistWhitelistType.Publish,
             Value = "i/#"
         });
 
-        whitelistRepository.InsertWhitelistItem(new BlacklistWhitelist
+        await whitelistRepository.InsertWhitelistItem(new BlacklistWhitelist
         {
             UserId = userId,
             Type = BlacklistWhitelistType.Publish,
             Value = "j"
         });
 
-        whitelistRepository.InsertWhitelistItem(new BlacklistWhitelist
+        await whitelistRepository.InsertWhitelistItem(new BlacklistWhitelist
         {
             UserId = userId,
             Type = BlacklistWhitelistType.Publish,
             Value = "k/+"
         });
 
-        whitelistRepository.InsertWhitelistItem(new BlacklistWhitelist
+        await whitelistRepository.InsertWhitelistItem(new BlacklistWhitelist
         {
             UserId = userId,
             Type = BlacklistWhitelistType.Publish,

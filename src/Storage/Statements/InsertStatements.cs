@@ -19,7 +19,7 @@ public class InsertStatements
     /// </summary>
     public const string InsertUser =
         @"INSERT INTO mqttuser (id, username, passwordhash, clientidprefix, clientid, validateclientid, throttleuser, monthlybytelimit)
-            VALUES (@Id, @UserName, @PasswordHash, ClientIdPrefix, ClientId, ValidateClientId, ThrottleUser, MonthlyByteLimit);";
+            VALUES (@Id, @UserName, @PasswordHash, @ClientIdPrefix, @ClientId, @ValidateClientId, @ThrottleUser, @MonthlyByteLimit);";
 
     /// <summary>
     ///     A SQL query string to insert a database version.

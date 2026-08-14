@@ -74,7 +74,7 @@ public class SelectStatements
     public const string SelectDatabaseVersionByName =
         @"SELECT id, name, number, createdat, deletedat, updatedat
             FROM databaseversion
-            WHERE name = @WidgetName;";
+            WHERE name = @DatabaseVersionName;";
 
     /// <summary>
     ///     A SQL query string to select all whitelist items.

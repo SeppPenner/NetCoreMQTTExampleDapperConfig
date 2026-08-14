@@ -32,7 +32,7 @@ public class DatabaseVersionRepository : BaseRepository, IDatabaseVersionReposit
     /// <seealso cref="IDatabaseVersionRepository" />
     public async Task<List<DatabaseVersion>> GetDatabaseVersions()
     {
-        var connection = await this.GetDatabaseConnection();
+        await using var connection = await this.GetDatabaseConnection();
         var databaseVersions = await connection.QueryAsync<DatabaseVersion>(SelectStatements.SelectAllDatabaseVersions);
         return databaseVersions?.ToList() ?? [];
     }
@@ -46,7 +46,7 @@ public class DatabaseVersionRepository : BaseRepository, IDatabaseVersionReposit
     /// <seealso cref="IDatabaseVersionRepository" />
     public async Task<DatabaseVersion?> GetDatabaseVersionById(Guid databaseVersionId)
     {
-        var connection = await this.GetDatabaseConnection();
+        await using var connection = await this.GetDatabaseConnection();
         return await connection.QueryFirstOrDefaultAsync<DatabaseVersion?>(
                    SelectStatements.SelectDatabaseVersionById,
                    new { Id = databaseVersionId });
@@ -61,7 +61,7 @@ public class DatabaseVersionRepository : BaseRepository, IDatabaseVersionReposit
     /// <seealso cref="IDatabaseVersionRepository" />
     public async Task<DatabaseVersion?> GetDatabaseVersionByName(string databaseVersionName)
     {
-        var connection = await this.GetDatabaseConnection();
+        await using var connection = await this.GetDatabaseConnection();
         return await connection.QueryFirstOrDefaultAsync<DatabaseVersion?>(
                    SelectStatements.SelectDatabaseVersionByName,
                    new { DatabaseVersionName = databaseVersionName });
@@ -78,7 +78,7 @@ public class DatabaseVersionRepository : BaseRepository, IDatabaseVersionReposit
     /// <seealso cref="IDatabaseVersionRepository" />
     public async Task<bool> DeleteDatabaseVersion(Guid databaseVersionId)
     {
-        var connection = await this.GetDatabaseConnection();
+        await using var connection = await this.GetDatabaseConnection();
         var result = await connection.ExecuteAsync(
                          UpdateStatements.MarkDatabaseVersionAsDeleted,
                          new { Id = databaseVersionId });
@@ -95,7 +95,7 @@ public class DatabaseVersionRepository : BaseRepository, IDatabaseVersionReposit
     /// <seealso cref="IDatabaseVersionRepository" />
     public async Task<bool> DeleteDatabaseVersionFromDatabase(Guid databaseVersionId)
     {
-        var connection = await this.GetDatabaseConnection();
+        await using var connection = await this.GetDatabaseConnection();
         var result = await connection.ExecuteAsync(
                          DeleteStatements.DeleteDatabaseVersion,
                          new { Id = databaseVersionId });
@@ -111,7 +111,7 @@ public class DatabaseVersionRepository : BaseRepository, IDatabaseVersionReposit
     /// <seealso cref="IDatabaseVersionRepository" />
     public async Task<bool> InsertDatabaseVersion(DatabaseVersion package)
     {
-        var connection = await this.GetDatabaseConnection();
+        await using var connection = await this.GetDatabaseConnection();
         var result = await connection.ExecuteAsync(InsertStatements.InsertDatabaseVersion, package);
         return result == 1;
     }
@@ -125,7 +125,7 @@ public class DatabaseVersionRepository : BaseRepository, IDatabaseVersionReposit
     /// <seealso cref="IDatabaseVersionRepository" />
     public async Task<bool> UpdateDatabaseVersion(DatabaseVersion package)
     {
-        var connection = await this.GetDatabaseConnection();
+        await using var connection = await this.GetDatabaseConnection();
         var result = await connection.ExecuteAsync(UpdateStatements.UpdateDatabaseVersion, package);
         return result == 1;
     }

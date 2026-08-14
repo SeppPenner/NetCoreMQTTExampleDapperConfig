@@ -21,7 +21,7 @@ public class ExistsStatements
         @"SELECT EXISTS (
                 SELECT datname
                 FROM pg_catalog.pg_database
-                WHERE datname = '@Database'
+                WHERE datname = @Database
             );";
 
     /// <summary>

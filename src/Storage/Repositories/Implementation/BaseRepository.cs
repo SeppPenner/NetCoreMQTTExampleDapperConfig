@@ -29,12 +29,12 @@ public class BaseRepository
     }
 
     /// <summary>
-    /// Gets a new database connection.
+    /// Gets a new opened database connection. The caller owns the connection and needs to dispose it.
     /// </summary>
     /// <returns>A <see cref="Task"/> representing any asynchronous operation.</returns>
     protected async Task<NpgsqlConnection> GetDatabaseConnection()
     {
-        await using var connection = new NpgsqlConnection(this.ConnectionSettings.ToConnectionString());
+        var connection = new NpgsqlConnection(this.ConnectionSettings.ToConnectionString());
         await connection.OpenAsync();
         return connection;
     }

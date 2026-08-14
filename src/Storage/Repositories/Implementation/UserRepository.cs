@@ -32,7 +32,7 @@ public class UserRepository : BaseRepository, IUserRepository
     /// <seealso cref="IUserRepository" />
     public async Task<List<User>> GetUsers()
     {
-        var connection = await this.GetDatabaseConnection();
+        await using var connection = await this.GetDatabaseConnection();
         var users = await connection.QueryAsync<User>(SelectStatements.SelectAllUsers);
         return users?.ToList() ?? [];
     }
@@ -46,7 +46,7 @@ public class UserRepository : BaseRepository, IUserRepository
     /// <seealso cref="IUserRepository" />
     public async Task<User?> GetUserById(Guid userId)
     {
-        var connection = await this.GetDatabaseConnection();
+        await using var connection = await this.GetDatabaseConnection();
         return await connection.QueryFirstOrDefaultAsync<User?>(
                    SelectStatements.SelectUserById,
                    new { Id = userId });
@@ -61,7 +61,7 @@ public class UserRepository : BaseRepository, IUserRepository
     /// <seealso cref="IUserRepository" />
     public async Task<User?> GetUserByName(string userName)
     {
-        var connection = await this.GetDatabaseConnection();
+        await using var connection = await this.GetDatabaseConnection();
         return await connection.QueryFirstOrDefaultAsync<User?>(
                    SelectStatements.SelectUserByUserName,
                    new { UserName = userName });
@@ -74,7 +74,7 @@ public class UserRepository : BaseRepository, IUserRepository
     /// <returns>A <see cref="Task" /> representing any asynchronous operation.</returns>
     public async Task<(string, Guid)> GetUserNameAndUserIdByName(string userName)
     {
-        var connection = await this.GetDatabaseConnection();
+        await using var connection = await this.GetDatabaseConnection();
         return await connection.QueryFirstOrDefaultAsync<(string, Guid)>(
                    SelectStatements.SelectUserNameAndIdByUserName,
                    new { UserName = userName });
@@ -90,7 +90,7 @@ public class UserRepository : BaseRepository, IUserRepository
     /// <seealso cref="IUserRepository" />
     public async Task<bool> ResetPassword(Guid userId, string hashedPassword)
     {
-        var connection = await this.GetDatabaseConnection();
+        await using var connection = await this.GetDatabaseConnection();
         var result = await connection.ExecuteAsync(
                          UpdateStatements.ResetPasswordForUser,
                          new { Id = userId, PasswordHash = hashedPassword });
@@ -106,7 +106,7 @@ public class UserRepository : BaseRepository, IUserRepository
     /// <seealso cref="IUserRepository" />
     public async Task<bool> UserNameExists(string userName)
     {
-        var connection = await this.GetDatabaseConnection();
+        await using var connection = await this.GetDatabaseConnection();
         return await connection.QueryFirstOrDefaultAsync<bool>(
                    ExistsStatements.UserNameExists,
                    new { UserName = userName });
@@ -122,7 +122,7 @@ public class UserRepository : BaseRepository, IUserRepository
     /// <seealso cref="IUserRepository" />
     public async Task<bool> DeleteUser(Guid userId)
     {
-        var connection = await this.GetDatabaseConnection();
+        await using var connection = await this.GetDatabaseConnection();
         var result = await connection.ExecuteAsync(UpdateStatements.MarkUserAsDeleted, new { Id = userId });
         return result == 1;
     }
@@ -136,7 +136,7 @@ public class UserRepository : BaseRepository, IUserRepository
     /// <seealso cref="IUserRepository" />
     public async Task<bool> DeleteUserFromDatabase(Guid userId)
     {
-        var connection = await this.GetDatabaseConnection();
+        await using var connection = await this.GetDatabaseConnection();
         var result = await connection.ExecuteAsync(DeleteStatements.DeleteUser, new { Id = userId });
         return result == 1;
     }
@@ -150,7 +150,7 @@ public class UserRepository : BaseRepository, IUserRepository
     /// <seealso cref="IUserRepository" />
     public async Task<bool> InsertUser(User user)
     {
-        var connection = await this.GetDatabaseConnection();
+        await using var connection = await this.GetDatabaseConnection();
         var result = await connection.ExecuteAsync(InsertStatements.InsertUser, user);
         return result == 1;
     }
@@ -164,7 +164,7 @@ public class UserRepository : BaseRepository, IUserRepository
     /// <seealso cref="IUserRepository" />
     public async Task<bool> UpdateUser(User user)
     {
-        var connection = await this.GetDatabaseConnection();
+        await using var connection = await this.GetDatabaseConnection();
         var result = await connection.ExecuteAsync(UpdateStatements.UpdateUser, user);
         return result == 1;
     }
@@ -179,7 +179,7 @@ public class UserRepository : BaseRepository, IUserRepository
     /// <seealso cref="IUserRepository" />
     public async Task<IEnumerable<BlacklistWhitelist>> GetBlacklistItemsForUser(Guid userId, BlacklistWhitelistType type)
     {
-        var connection = await this.GetDatabaseConnection();
+        await using var connection = await this.GetDatabaseConnection();
         return await connection.QueryAsync<BlacklistWhitelist>(
                    SelectStatements.SelectBlacklistItemsForUser,
                    new { UserId = userId, Type = type });
@@ -195,7 +195,7 @@ public class UserRepository : BaseRepository, IUserRepository
     /// <seealso cref="IUserRepository" />
     public async Task<IEnumerable<BlacklistWhitelist>> GetWhitelistItemsForUser(Guid userId, BlacklistWhitelistType type)
     {
-        var connection = await this.GetDatabaseConnection();
+        await using var connection = await this.GetDatabaseConnection();
         return await connection.QueryAsync<BlacklistWhitelist>(
                    SelectStatements.SelectWhitelistItemsForUser,
                    new { UserId = userId, Type = type });
@@ -209,7 +209,7 @@ public class UserRepository : BaseRepository, IUserRepository
     /// <seealso cref="IUserRepository" />
     public async Task<IEnumerable<string>> GetAllClientIdPrefixes()
     {
-        var connection = await this.GetDatabaseConnection();
+        await using var connection = await this.GetDatabaseConnection();
         return await connection.QueryAsync<string>(SelectStatements.SelectAllClientIdPrefixes);
     }
 }
