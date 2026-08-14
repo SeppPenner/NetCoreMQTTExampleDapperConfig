@@ -122,16 +122,30 @@ Follow the surrounding code, it is consistent throughout every file:
 
 Do not silently "clean up" these, they are existing behaviour:
 
-- **Two MQTT endpoints that do not belong to the same server.** `Program.cs` lets Kestrel listen on
-  port 1883 with `l.UseMqtt()` and `Startup` calls `services.AddMqttConnectionHandler()`, while
-  `MqttService.StartMqttServer` builds a **separate** `MqttServer` through `MqttServerFactory` that
-  binds the TLS port from `MqttSettings.Port` (8883 by default). The two are never wired together,
-  the manually created server is the one that actually applies the user, whitelist and blacklist
-  checks. In a `DEBUG` build the manual server additionally opens its own plain endpoint on 1883
-  through `WithDefaultEndpoint()`. That does not crash: a debug run listens on `[::]:1883` (Kestrel)
-  and `0.0.0.0:1883` (the manual server) at the same time, so which of the two answers a plain MQTT
-  connection is not obvious from the code. In `RELEASE` the `#if DEBUG` branch selects
-  `WithoutDefaultEndpoint()` instead, so only the TLS port remains.
+- **Kestrel serves the REST API, `MqttService` owns every MQTT endpoint.** `Program.cs` gives Kestrel
+  exactly one endpoint, port 5000 for the API. All MQTT listening belongs to the `MqttServer` that
+  `MqttService.StartMqttServer` builds through `MqttServerFactory`: the TLS endpoint on
+  `MqttSettings.Port` (8883 by default) and, in a `DEBUG` build only, a plain endpoint on 1883 from
+  `WithDefaultEndpoint()`. In `RELEASE` the `#if DEBUG` branch selects `WithoutDefaultEndpoint()`, so
+  a release run listens on 5000 and 8883 and nothing else. That is why the project references
+  `MQTTnet.Server` and not `MQTTnet.AspNetCore`: the ASP.NET Core integration (`UseMqtt()`,
+  `AddMqttConnectionHandler()`) was removed because it built a second, unwired MQTT endpoint that
+  applied none of the user, whitelist and blacklist checks.
+- **Hand the encryption certificate to MQTTnet as an object, never as exported bytes.**
+  `WithEncryptionCertificate` has an overload taking a `byte[]`. Feeding it
+  `certificate.Export(X509ContentType.Pfx)` produces a PFX without a password whose private key
+  Windows cannot use for server authentication, and every TLS handshake then dies server side with
+  `CryptographicException: The requested object was not found` while the client only sees the
+  connection being reset. Pass `this.certificate` directly.
+- **The example certificate expired on 2020-06-20.** TLS still works, because a server does not
+  validate its own certificate, but any client that validates the chain rejects it. Test clients
+  have to disable validation, which is normal for a self signed example. Regenerating it means
+  replacing the three tracked files `certificate.pfx`, `cert.pem` and `key.pem` with the openssl
+  commands from the `README.md`, keeping the password `test` that `Startup` hard codes.
+- **A denied subscription is still acknowledged with `GrantedQoS0`.**
+  `MqttService.InterceptSubscriptionAsync` sets `args.ProcessSubscription = false` but leaves the
+  response reason code alone, so a client that subscribes to a blacklisted topic gets a positive ack
+  and simply never receives anything. The restriction is enforced, only the ack is misleading.
 - **The generated XML documentation file is tracked.** `DocumentationFile` points at
   `.\NetCoreMQTTExampleDapperConfig.xml`, inside the project folder, and that file is committed.
   Every build rewrites it, so it shows up in `git status` after a build. Commit the regenerated file
