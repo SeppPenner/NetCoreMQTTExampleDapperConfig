@@ -55,7 +55,7 @@ dotnet build src/NetCoreMQTTExampleDapperConfig.sln -c Release
 dotnet test src/NetCoreMQTTExampleDapperConfig.sln -c Release
 ```
 
-- Single target framework `net9.0` in all five projects, no multi-targeting, no
+- Single target framework `net10.0` in all five projects, no multi-targeting, no
   `RuntimeIdentifiers`. Nothing in the code is Windows specific, the host registers both
   `UseWindowsService` and `UseSystemd`.
 - All build properties live directly in the five `.csproj` files and are duplicated there. There is
@@ -78,6 +78,21 @@ dotnet test src/NetCoreMQTTExampleDapperConfig.sln -c Release
   `postgres` and password `postgres`, see `appsettings.json`. Without it the broker starts but
   every repository call fails. A behaviour change in the data layer or in `MqttService` therefore
   cannot be verified by the test suite, it needs a database and a real MQTT client.
+- **Never verify against whatever answers on `localhost:5432`.** On a developer machine that is
+  usually a real installed PostgreSQL holding real databases, and `DatabaseSetup` opens with
+  `DROP DATABASE`. Start a throwaway container on a free port and point the host at it through
+  environment variables, which leaves every tracked file untouched:
+
+  ```powershell
+  docker run -d --name mqtt-verify-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_USER=postgres -p 127.0.0.1:55432:5432 postgres:17-alpine
+  $env:DatabaseConnectionSettings__Host = "127.0.0.1"
+  $env:DatabaseConnectionSettings__Port = "55432"
+  ```
+
+  `DatabaseSetup` cannot be redirected that way, its settings are hard coded, so drive the
+  repositories from a scratch console project that references `src/Storage/Storage.csproj` instead.
+  Confirm which server you actually reached with `SELECT version()` and `SHOW data_directory`
+  before running anything that writes.
 
 ## Code conventions
 
