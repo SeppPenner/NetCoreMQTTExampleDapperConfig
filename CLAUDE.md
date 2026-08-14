@@ -1,0 +1,201 @@
+# Project rules for Claude
+
+## What this is
+
+NetCoreMQTTExampleDapperConfig is an example MQTT broker built on
+[MQTTnet](https://github.com/dotnet/MQTTnet) that reads its users, their topic whitelists and topic
+blacklists from a PostgreSQL database through [Dapper](https://stackexchange.github.io/Dapper/).
+On top of the broker it exposes a REST API for user, whitelist and blacklist management, documented
+with Swagger through NSwag. The repository is a code example, it is **not** published as a NuGet
+package and there is **no** installer: no `GeneratePackageOnBuild`, no push script, no `.iss` file,
+no `Setup` folder.
+
+One solution `src/NetCoreMQTTExampleDapperConfig.sln` with exactly five projects:
+
+- `src/NetCoreMQTTExampleDapperConfig/NetCoreMQTTExampleDapperConfig.csproj`, SDK
+  `Microsoft.NET.Sdk.Web`, `OutputType` `Exe`. The host: `Program.cs` (Kestrel, Serilog, Windows
+  service and systemd integration), `Startup.cs` (DI, Swagger, certificate), `MqttService.cs` (the
+  broker itself as a `BackgroundService`), `LoggerConfig.cs`, the two extension classes
+  `DateTimeExtensions.cs` and `DateTimeOffsetExtensions.cs`, and `Controllers/` with
+  `UserController`, `WhitelistController`, `BlacklistController` plus
+  `Controllers/Extensions/ControllerBaseExtensions.cs`.
+- `src/Storage/Storage.csproj`, `OutputType` `Library`. The data layer: `Database/` holds the
+  entities `User`, `BlacklistWhiteList`, `DatabaseVersion`, `Dto/` the transfer objects
+  `DtoReadUser` and `DtoCreateUpdateUser`, `Mappings/UserMapper.cs` the manual mapping between
+  them, `Enumerations/BlacklistWhitelistType.cs` the subscribe/publish discriminator,
+  `Repositories/Interfaces` and `Repositories/Implementation` the repository pattern on top of
+  `BaseRepository`, and `Statements/` seven static classes holding the raw SQL
+  (`CreateStatements`, `DeleteStatements`, `DropStatements`, `ExistsStatements`,
+  `InsertStatements`, `SelectStatements`, `UpdateStatements`). `DatabaseHelper.cs` plus
+  `IDatabaseHelper.cs` create and drop the database and its tables, `DatabaseConnectionSettings.cs`
+  and `MqttSettings.cs` are the two configuration objects.
+- `src/TopicCheck/TopicCheck.csproj`, `OutputType` `Library`, a single static class `TopicChecker`
+  with the single method `Regex` that matches an MQTT topic against an allowed topic pattern. No
+  package references except GitVersion.
+- `src/TopicCheckerTest/TopicCheckerTest.csproj`, MSTest, the only test project. Three files,
+  `TopicCheckerTestsPlusOperator.cs`, `TopicCheckerTestsCrossOperator.cs` and
+  `TopicCheckerTestsMultipleOperators.cs`, 13 tests in total, all against `TopicChecker.Regex`.
+  Nothing else in the repository is covered by tests.
+- `src/DatabaseSetup/DatabaseSetup.csproj`, `OutputType` `Exe`, a console program that drops and
+  recreates the database, creates all tables and seeds one user `Hans` with password `Hans` plus
+  twelve whitelist and blacklist entries `a` to `l`. Its connection settings are hard coded in
+  `Program.cs`, they are not read from `appsettings.json`.
+
+Repository root: `README.md` (the only user documentation, including the full table of topic
+characters the broker supports), `Changelog.md`, `License.txt` (MIT), `.gitattributes` and
+`.gitignore`. There is no `Updating.md`, no `HowToUse.md` and no screenshots.
+
+## Build
+
+```powershell
+dotnet build src/NetCoreMQTTExampleDapperConfig.sln -c Release
+```
+
+```powershell
+dotnet test src/NetCoreMQTTExampleDapperConfig.sln -c Release
+```
+
+- Single target framework `net9.0` in all five projects, no multi-targeting, no
+  `RuntimeIdentifiers`. Nothing in the code is Windows specific, the host registers both
+  `UseWindowsService` and `UseSystemd`.
+- All build properties live directly in the five `.csproj` files and are duplicated there. There is
+  **no** `Directory.Build.props` in this repository.
+- `TreatWarningsAsErrors` is enabled in all projects, so every warning breaks the build, NuGet
+  warnings (`NU****`) from restore included. A clean build reports zero warnings, keep it that way.
+- `NU1803` (HTTP source usage during restore) is the one warning suppressed via `NoWarn`. Fix
+  warnings instead of extending that list. `NuGetAudit` and `NuGetAuditMode=all` are on, so a
+  vulnerable transitive package fails the build too.
+- Versions come from GitVersion.MsBuild out of the git tags, for example `1.0.8-1` for the first
+  commit after tag `1.0.8`. Never edit a version property or an assembly version by hand.
+- Restore needs nuget.org. Several private feeds are configured globally on this machine
+  (DevExpress, Telerik, a GitHub package feed). If one of them answers 404 for public packages,
+  restore fails with `NU1301`. Then build with an explicit source:
+  `dotnet build src/NetCoreMQTTExampleDapperConfig.sln --source https://api.nuget.org/v3/index.json`.
+- `dotnet test` runs 13 tests, they need no network, no database and no fixture outside the
+  repository, because `TopicChecker` is pure string handling. Never claim a test run happened
+  without running it.
+- Everything beyond `TopicChecker` needs a running PostgreSQL on `localhost:5432` with user
+  `postgres` and password `postgres`, see `appsettings.json`. Without it the broker starts but
+  every repository call fails. A behaviour change in the data layer or in `MqttService` therefore
+  cannot be verified by the test suite, it needs a database and a real MQTT client.
+
+## Code conventions
+
+Follow the surrounding code, it is consistent throughout every file:
+
+- File header comment block with `<copyright file="..." company="Hämmer Electronics">` and a
+  `<summary>`, then the file-scoped namespace.
+- XML doc comments on every type and every member, private members included, no exceptions.
+  Implementations of an interface member additionally carry `<inheritdoc cref="..."/>` and
+  `<seealso cref="..."/>` pointing at that interface.
+- `Nullable`, `ImplicitUsings` and `LangVersion latest` are enabled.
+- New `using` directives go into the `GlobalUsings.cs` of the respective project, inside the
+  existing `#pragma warning disable IDE0065` block, never at the top of a file. The editorconfig
+  requires usings inside the namespace (`csharp_using_directive_placement=inside_namespace:warning`),
+  which global usings cannot satisfy, that is what the pragma is for. Do not add other pragmas
+  except the `Serilog004` pair that already exists in `MqttService.LogMessage`. The comment text in
+  the global usings blocks is German because Visual Studio generated it, leave it alone.
+- Fields, properties, methods and events are always accessed with `this.` qualification
+  (`dotnet_style_qualification_for_*` at severity `warning`).
+- `src/.editorconfig` also enforces braces everywhere, no multiple blank lines, four spaces, CRLF,
+  UTF-8, file scoped namespaces, `System` usings sorted first and `IDE0005` as warning. Analyzer
+  warnings are fixed, not silenced.
+- SQL never gets inlined at a call site. Every statement lives as a `const string` in the matching
+  class under `src/Storage/Statements`.
+
+## Known quirks
+
+Do not silently "clean up" these, they are existing behaviour:
+
+- **Two MQTT endpoints that do not belong to the same server.** `Program.cs` lets Kestrel listen on
+  port 1883 with `l.UseMqtt()` and `Startup` calls `services.AddMqttConnectionHandler()`, while
+  `MqttService.StartMqttServer` builds a **separate** `MqttServer` through `MqttServerFactory` that
+  binds the TLS port from `MqttSettings.Port` (8883 by default). The two are never wired together,
+  the manually created server is the one that actually applies the user, whitelist and blacklist
+  checks. In a `DEBUG` build the manual server additionally opens its own plain endpoint on 1883
+  through `WithDefaultEndpoint()`. That does not crash: a debug run listens on `[::]:1883` (Kestrel)
+  and `0.0.0.0:1883` (the manual server) at the same time, so which of the two answers a plain MQTT
+  connection is not obvious from the code. In `RELEASE` the `#if DEBUG` branch selects
+  `WithoutDefaultEndpoint()` instead, so only the TLS port remains.
+- **The generated XML documentation file is tracked.** `DocumentationFile` points at
+  `.\NetCoreMQTTExampleDapperConfig.xml`, inside the project folder, and that file is committed.
+  Every build rewrites it, so it shows up in `git status` after a build. Commit the regenerated file
+  together with the code change that caused it instead of reverting it.
+- **The certificate in the repository is a checked in example.** `certificate.pfx`, `cert.pem` and
+  `key.pem` sit next to the code, the password `test` is hard coded in `Startup.ConfigureServices`
+  and documented in the `README.md`. `certificate.pfx` is copied to the output directory via
+  `CopyToOutputDirectory=Always`. `.gitattributes` has no `*.pfx binary` rule, git detects it as
+  binary through its own heuristic (`git ls-files --eol` reports `i/-text`), so no rule is needed
+  as long as that stays true.
+- **`DatabaseSetup` has its own hard coded connection settings.** It does not read
+  `appsettings.json`, it builds a `DatabaseConnectionSettings` literal with `postgres`/`postgres` in
+  `Program.cs`. Changing the connection in `appsettings.json` alone does not change what the setup
+  program talks to.
+- **The seed user is `Hans` with password `Hans`.** That is intentional for an example. The user is
+  created with `ValidateClientId = true` and `ClientId = "Hans"`, so a client must connect with
+  exactly that client id, and with `ThrottleUser = true` and `MonthlyByteLimit = 10000`, so it is
+  locked after 10 kB in a month.
+- **Throttling state lives in a static `MemoryCache`, not in the database.** `MqttService`
+  accumulates the published bytes per client id in `MemoryCache.Default` with an expiry at the end
+  of the current month. A restart of the broker resets every counter.
+- **`DateTimeExtensions.GetTimeZoneOffset` hard codes +1 and +2 hours.** It returns the Central
+  European offset depending on daylight saving time, regardless of the machine's actual time zone.
+  It is used only to compute the end of the month for that throttling cache, where being an hour off
+  does not matter.
+- **`TopicChecker.Regex` matches against an explicit character class.** The `+` and `#` wildcards
+  are replaced by a literal list of the allowed characters, which is exactly the table in the
+  `README.md`. A topic containing a character outside that list never matches a wildcard. Extending
+  the supported characters means changing both the two character classes in `TopicChecker.cs` and
+  the table in the `README.md`.
+- **AutoMapper is gone on purpose.** Commit `1993811` replaced it with the manual
+  `Storage/Mappings/UserMapper.cs`. Do not reintroduce an object-to-object mapper, extend the
+  mapper class instead.
+- **`DtoCreateUpdateUser.Password` carries Newtonsoft's `[JsonIgnore]`.** The MVC pipeline is
+  configured with `services.AddMvc()` and therefore serializes with `System.Text.Json`, which does
+  not honour that attribute, so the property is part of the request and the response body. The
+  `Newtonsoft.Json` package is referenced by `Storage` for the `StringEnumConverter` on
+  `BlacklistWhitelistType`.
+- **AppVeyor and Snyk badges without CI in the repository.** `README.md` links an AppVeyor build and
+  a Snyk report that are configured outside of this repository. There is no `.github` folder and no
+  pipeline file here.
+- **`src/NetCoreMQTTExampleDapperConfig.sln.DotSettings`** is tracked and holds nothing but a
+  ReSharper user dictionary (mostly lower case column names such as `clientidprefix`,
+  `monthlybytelimit`, plus `H_00E4mmer` and the character class from `TopicChecker`). Leave it
+  alone.
+- **`.gitattributes` sets `* text=auto`** and every rule of the Visual Studio template below it is
+  commented out. Any binary file that git's heuristic could get wrong needs its own rule.
+
+## Releasing
+
+1. Make the change.
+2. Add an entry at the top of `Changelog.md` in the existing format:
+   `* **Version 1.0.8.0 (2026-08-14)** : Short description.`
+3. Commit that, including the regenerated `NetCoreMQTTExampleDapperConfig.xml`.
+4. Tag the commit with the plain version number, no `v` prefix (`1.0.8`, `1.0.7`, ...). The existing
+   tags are lightweight tags, create new ones the same way. The oldest tag `1.0.0.0` has four parts,
+   every tag since then has three, follow the newer form.
+5. Push the commits and the tag.
+
+The version in the `Changelog.md` has four parts (`1.0.8.0`), the tag has three (`1.0.8`).
+GitVersion turns the tag into the assembly version, so an untagged commit produces something like
+`1.0.8-1+Branch.master.Sha...`. There is no installer to build and no package to push, so the
+release ends with the push.
+
+## Git
+
+- **Never amend a commit.** No `git commit --amend`, not for a typo in the message, not to add a
+  forgotten file, not even when the commit is still local. Write a follow-up commit instead. The
+  release versions come from tags on exact commits, an amended commit leaves its tag pointing at a
+  commit that no longer exists in the branch.
+
+## Writing style
+
+- Commit messages are written **in English only**: short, precise subject line, explanatory body
+  when needed.
+- Code comments and comments in project files such as `.csproj` are **always English**, regardless
+  of the language used in the conversation.
+- **No em dashes or en dashes** (`—`, `–`), neither in prose, commit messages, code comments nor
+  documentation. Use a regular hyphen, comma, colon, parentheses or a separate sentence.
+- German texts (documentation, chat replies) always use real umlauts and ß, never ASCII
+  transliterations such as `ae`, `oe`, `ue` or `ss`. Identifiers, file names and configuration keys
+  stay unchanged where umlauts are technically undesirable.
