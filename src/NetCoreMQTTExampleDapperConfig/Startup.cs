@@ -141,8 +141,6 @@ public class Startup
         services.AddSingleton(_ => new MqttService(mqttSettings, this.serviceName.Name ?? "MqttService", certificate, userRepository));
         services.AddSingleton<IHostedService>(p => p.GetRequiredService<MqttService>());
 
-        services.AddMqttConnectionHandler();
-
         // Add the MVC stuff
         services.AddMvc();
     }
