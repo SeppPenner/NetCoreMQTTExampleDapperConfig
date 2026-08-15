@@ -184,10 +184,10 @@ Do not silently "clean up" these, they are existing behaviour:
 - **Throttling state lives in a static `MemoryCache`, not in the database.** `MqttService`
   accumulates the published bytes per client id in `MemoryCache.Default` with an expiry at the end
   of the current month. A restart of the broker resets every counter.
-- **`DateTimeExtensions.GetTimeZoneOffset` hard codes +1 and +2 hours.** It returns the Central
-  European offset depending on daylight saving time, regardless of the machine's actual time zone.
-  It is used only to compute the end of the month for that throttling cache, where being an hour off
-  does not matter.
+- **`DateTimeExtensions.GetTimeZoneOffset` asks the local time zone.** It returns
+  `TimeZoneInfo.Local.GetUtcOffset` for the given date, daylight saving time included. Until version
+  1.0.10.0 it returned a hard coded one or two hours, which is the Central European offset and wrong
+  everywhere else. It is used only to compute the end of the month for the throttling cache.
 - **`TopicChecker.Regex` matches against an explicit character class.** The `+` and `#` wildcards
   are replaced by a literal list of the allowed characters, which is exactly the table in the
   `README.md`. A topic containing a character outside that list never matches a wildcard. Extending
