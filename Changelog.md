@@ -1,5 +1,6 @@
 # Change history
 
+* **Version 1.0.10.0 (2026-08-15)** : Renewed the example certificate (now the same one in all four MQTT example repositories, valid until 2036-12-31), added the missing check of the client identifier against the client identifier prefix of a user, removed the plaintext password from the log and named the rejected connections there, took the time zone offset from the local time zone, extended the tests from 13 to 37.
 * **Version 1.0.9.0 (2026-08-14)** : Removed the Kestrel MQTT endpoint so that only the MQTT server of the service remains, fixed the TLS endpoint that failed every handshake, renewed the expired example certificate.
 * **Version 1.0.8.0 (2026-08-14)** : Updated Nuget packages, moved to Net 10.0, removed AutoMapper, fixed the database access, the user insert and update statements, the API routing, the password hashing on user creation and the duplicate client identifier check.
 * **Version 1.0.7.0 (2025-01-07)** : Updated Nuget packages, added audit mode, moved to Net9.0.
