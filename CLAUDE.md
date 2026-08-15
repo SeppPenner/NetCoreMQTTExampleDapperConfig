@@ -32,10 +32,15 @@ One solution `src/NetCoreMQTTExampleDapperConfig.sln` with exactly five projects
 - `src/TopicCheck/TopicCheck.csproj`, `OutputType` `Library`, a single static class `TopicChecker`
   with the single method `Regex` that matches an MQTT topic against an allowed topic pattern. No
   package references except GitVersion.
-- `src/TopicCheckerTest/TopicCheckerTest.csproj`, MSTest, the only test project. Three files,
-  `TopicCheckerTestsPlusOperator.cs`, `TopicCheckerTestsCrossOperator.cs` and
-  `TopicCheckerTestsMultipleOperators.cs`, 13 tests in total, all against `TopicChecker.Regex`.
-  Nothing else in the repository is covered by tests.
+- `src/TopicCheckerTest/TopicCheckerTest.csproj`, MSTest, the only test project. The name is older
+  than its content. `TopicCheckerTestsPlusOperator.cs`, `TopicCheckerTestsCrossOperator.cs`,
+  `TopicCheckerTestsMultipleOperators.cs` and `TopicCheckerTestsWithoutOperators.cs` cover
+  `TopicChecker.Regex`, `DateTimeOffsetExtensionsTests.cs` the end of the month and the time zone
+  offset, `UserMapperTests.cs` the manual mapping, `SqlStatementTests.cs` the SQL statements against
+  the entities Dapper binds them to, and `DtoTests.cs` the transfer objects. 37 tests in total. It
+  references `TopicCheck`, `Storage` and the host project, and therefore carries the
+  `Microsoft.AspNetCore.App` framework reference. Everything that needs a database or a running
+  broker is still uncovered.
 - `src/DatabaseSetup/DatabaseSetup.csproj`, `OutputType` `Exe`, a console program that drops and
   recreates the database, creates all tables and seeds one user `Hans` with password `Hans` plus
   twelve whitelist and blacklist entries `a` to `l`. Its connection settings are hard coded in
@@ -71,9 +76,10 @@ dotnet test src/NetCoreMQTTExampleDapperConfig.sln -c Release
   (DevExpress, Telerik, a GitHub package feed). If one of them answers 404 for public packages,
   restore fails with `NU1301`. Then build with an explicit source:
   `dotnet build src/NetCoreMQTTExampleDapperConfig.sln --source https://api.nuget.org/v3/index.json`.
-- `dotnet test` runs 13 tests, they need no network, no database and no fixture outside the
-  repository, because `TopicChecker` is pure string handling. Never claim a test run happened
-  without running it.
+- `dotnet test` runs 37 tests, they need no network, no database and no fixture outside the
+  repository: the topic checker is pure string handling, the mapper and the transfer objects are
+  plain objects, and the SQL statements are compared against the entities by reflection instead of
+  being executed. Never claim a test run happened without running it.
 - Everything beyond `TopicChecker` needs a running PostgreSQL on `localhost:5432` with user
   `postgres` and password `postgres`, see `appsettings.json`. Without it the broker starts but
   every repository call fails. A behaviour change in the data layer or in `MqttService` therefore
