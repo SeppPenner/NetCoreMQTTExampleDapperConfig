@@ -137,8 +137,11 @@ Do not silently "clean up" these, they are existing behaviour:
   Windows cannot use for server authentication, and every TLS handshake then dies server side with
   `CryptographicException: The requested object was not found` while the client only sees the
   connection being reset. Pass `this.certificate` directly.
-- **The example certificate is self signed and valid until 2036-08-11.** It was regenerated in
-  version 1.0.9.0, the one shipped before that had expired in June 2020. A client still has to trust
+- **The example certificate is self signed and valid until 2036-12-31.** It was regenerated in
+  version 1.0.10.0, and the same three files now ship in the sibling repositories
+  `NetCoreMQTTExampleIdentityConfig`, `NetCoreMQTTExampleJsonConfig` and
+  `NetCoreMQTTExampleJsonConfigHashedPasswords`, so a client trusts one certificate for all four
+  examples. Replacing it here means replacing it there as well. A client still has to trust
   it explicitly or skip validation, which is normal for a self signed example. Regenerating it means
   replacing all three tracked files `certificate.pfx`, `cert.pem` and `key.pem` together, with the
   openssl commands from the `README.md`, the subject
