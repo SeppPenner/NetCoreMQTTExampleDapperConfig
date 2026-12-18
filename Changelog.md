@@ -1,5 +1,6 @@
 # Change history
 
+* **Version 1.0.12.0 (2026-12-18)** : Updated the NuGet packages and added Net 11.0 as a target framework.
 * **Version 1.0.11.0 (2026-12-18)** : Updated the NuGet packages and added Net 11.0 as a target framework.
 * **Version 1.0.10.0 (2026-08-15)** : Renewed the example certificate (now the same one in all four MQTT example repositories, valid until 2036-12-31), added the missing check of the client identifier against the client identifier prefix of a user, removed the plaintext password from the log and named the rejected connections there, took the time zone offset from the local time zone, extended the tests from 13 to 37.
 * **Version 1.0.9.0 (2026-08-14)** : Removed the Kestrel MQTT endpoint so that only the MQTT server of the service remains, fixed the TLS endpoint that failed every handshake, renewed the expired example certificate.
