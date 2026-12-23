@@ -21,7 +21,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="GitVersion.MsBuild" Version="6.8.2">
+        <PackageReference Include="GitVersion.MsBuild" Version="7.0.2">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
@@ -29,6 +29,8 @@
         <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="11.0.1" />
         <PackageReference Include="MQTTnet.Server" Version="5.2.0.1603" />
         <PackageReference Include="NSwag.AspNetCore" Version="14.8.0" />
+        <!-- NSwag.AspNetCore pulls YamlDotNet 16.3.0 (GHSA-r5w3-c3gf-w53h) in through NJsonSchema.Yaml, this overrides it. -->
+        <PackageReference Include="YamlDotNet" Version="18.1.2" />
         <PackageReference Include="Serilog.AspNetCore" Version="11.0.1" />
         <PackageReference Include="Serilog.Enrichers.Environment" Version="3.0.1" />
         <PackageReference Include="Serilog.Exceptions" Version="8.4.0" />

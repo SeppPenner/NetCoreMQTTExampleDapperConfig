@@ -216,6 +216,10 @@ Do not silently "clean up" these, they are existing behaviour:
   alone.
 - **`.gitattributes` sets `* text=auto`** and every rule of the Visual Studio template below it is
   commented out. Any binary file that git's heuristic could get wrong needs its own rule.
+- **`YamlDotNet` is referenced only to override a vulnerable version.** `NSwag.AspNetCore` 14.8.0
+  pulls `YamlDotNet` 16.3.0 in through `NJsonSchema.Yaml`, which has a high severity advisory
+  (GHSA-r5w3-c3gf-w53h). With `NuGetAudit` that fails restore. The explicit reference to 18.1.2
+  lifts it. Drop it once NSwag depends on a fixed version, not before.
 
 ## Releasing
 
